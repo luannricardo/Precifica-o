@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BarberERP Pro - Gestão & Precificação 360°</title>
+    <style>
+        :root {
+            --bg-main: #0c0f17;
+            --bg-sidebar: #111827;
+            --card-bg: rgba(255, 255, 255, 0.02);
+            --card-border: rgba(255, 255, 255, 0.06);
+            --accent-color: #d97706; /* Âmbar Vintage Barbearia */
+            --accent-green: #10b981;
+            --text-primary: #f3f4f6;
+            --text-secondary: #9ca3af;
+            --input-bg: rgba(17, 24, 39, 0.8);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .toggle-menu-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+            background: #ffffff;
+            color: #0b0f19;
+            border: none;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(217, 119, 6, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .toggle-menu-btn:hover {
+            background: var(--accent-color);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .sidebar {
+            width: 340px;
+            background: var(--bg-sidebar);
+            border-right: 1px solid var(--card-border);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 999;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 10px 0 30px rgba(0,0,0,0.6);
+        }
+
+        .sidebar.collapsed {
+            transform: translateX(-100%);
+        }
+
+        .sidebar-header {
+            padding: 24px;
+            padding-top: 85px;
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .sidebar-header h1 {
+            font-size: 22px;
+            font-weight: 800;
+            background: linear-gradient(to right, #fff, #d97706);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .sidebar-header p {
+            font-size: 11px;
+            color: var(--accent-color);
+            margin-top: 4px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .menu-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+        }
+
+        .menu-category {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--accent-color);
+            margin: 24px 0 8px 8px;
+            letter-spacing: 0.5px;
+            border-left: 2px solid var(--accent-color);
+            padding-left: 6px;
+        }
+
+        .menu-item {
+            width: 100%;
+            padding: 10px 12px;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            text-align: left;
+            font-size: 13px;
+            font-weight: 500;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 2px;
+        }
+
+        .menu-item:hover {
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text-primary);
+        }
+
+        .menu-item.active {
+            background: var(--accent-color);
+            color: #fff;
+            font-weight: 700;
+        }
+
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 40px;
+            padding-top: 95px;
+            background: radial-gradient(circle at 50% 0%, #1f2937 0%, var(--bg-main) 75%);
+            display: flex;
+            gap: 30px;
+            margin-left: 340px;
+            transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .main-content.fullscreen {
+            margin-left: 0;
+        }
+
+        .tool-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 32px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            backdrop-filter: blur(10px);
+            flex: 1.4;
+            max-width: 850px;
+            height: fit-content;
+        }
+
+        .notepad-container {
+            flex: 0.8;
+            max-width: 400px;
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            height: calc(100vh - 135px);
+            position: sticky;
+            top: 95px;
+        }
+
+        .notepad-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--accent-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .notepad-textarea {
+            flex: 1;
+            background: var(--input-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            padding: 16px;
+            font-size: 14px;
+            line-height: 1.5;
+            resize: none;
+            outline: none;
+        }
+
+        .notepad-textarea:focus {
+            border-color: var(--accent-color);
+        }
+
+        .tool-title {
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            border-bottom: 1px solid var(--card-border);
+            padding-bottom: 12px;
+            color: #ffffff;
+        }
+
+        .tool-desc {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+            line-height: 1.5;
+        }
+
+        .grid-inputs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .input-box {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .input-box label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-box input {
+            width: 100%;
+            padding: 12px;
+            background: var(--input-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            outline: none;
+        }
+
+        .input-box input:focus {
+            border-color: var(--accent-color);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .btn-calc {
+            flex: 2;
+            padding: 14px;
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-calc:hover {
+            background: #b45309;
+            box-shadow: 0 0 15px rgba(217, 119, 6, 0.4);
+        }
+
+        .btn-limpar {
+            flex: 1;
+            padding: 14px;
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text-primary);
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-limpar:hover {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: #ef4444;
+        }
+
+        .result-panel {
+            background: rgba(217, 119, 6, 0.04);
+            border: 1px dashed var(--accent-color);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .res-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+            padding-bottom: 8px;
+        }
+        .res-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+        .res-row .val {
+            font-weight: 800;
+            color: var(--accent-green);
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                flex-direction: column;
+                margin-left: 0;
+            }
+            .notepad-container {
+                max-width: 100%;
+                height: 250px;
+                position: static;
+            }
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 99px; }
+    </style>
+</head>
+<body>
+
+    <button class="toggle-menu-btn" onclick="alternarMenu()">
+        <span>✂️</span> <span id="btnText">Fechar Menu</span>
+    </button>
+
+    <div class="sidebar" id="mySidebar">
+        <div class="sidebar-header">
+            <h1>BarberERP Pro</h1>
+            <p>60 Sistemas Analíticos Unificados</p>
+        </div>
+        <div class="menu-container" id="sidebarMenu"></div>
+    </div>
+
+    <div class="main-content" id="myContent">
+        <div class="tool-card" id="appContainer"></div>
+        
+        <div class="notepad-container">
+            <div class="notepad-title">
+                <span>📝 Quadro de Estratégia Barber</span>
+                <span style="font-size: 11px; color: var(--accent-green)">● Caixa Local Salvo</span>
+            </div>
+            <textarea id="customNotepad" class="notepad-textarea" placeholder="Rascunhe análises de comissão, campanhas de corte, ou metas de pomadas aqui..." oninput="salvarNotas()"></textarea>
+        </div>
+    </div>
+
+    <script>
+        const ferramentas = [
+            // CATEGORIA 1: PRECIFICAÇÃO DE SERVIÇOS (CORTES/BARBAS)
+            { id: 1, cat: "Precificação de Serviços", nome: "Corte Simples (Markup)", desc: "Calcula o preço do corte de cabelo básico considerando insumos descartáveis, taxas de cartão e lucro.", inputs: [{L:"Insumos por Corte (Gola, Cera, Toalha) R$"}, {L:"Comissão do Barbeiro (%)"}, {L:"Impostos e Taxas de Cartão (%)"}, {L:"Margem de Lucro Alvo (%)"}], calc: (i) => {
+                let divisor = (100 - ((i[1]||0) + (i[2]||0) + (i[3]||0))) / 100;
+                let preco = divisor > 0 ? (i[0]||0) / divisor : 0;
+                return [["Preço Ideal do Corte", formatar(preco)], ["Fator de Multiplicação", divisor > 0 ? (1/divisor).toFixed(2) : "0"]];
+            }},
+            { id: 2, cat: "Precificação de Serviços", nome: "Barba e Toalha Quente", desc: "Formação de preço para o serviço de barba utilizando produtos premium (óleos, espuma, pós-barba).", inputs: [{L:"Custo de Insumos (Lâmina, Óleos) R$"}, {L:"Comissão do Profissional (%)"}, {L:"Custos de Lavanderia/Toalha R$"}, {L:"Margem de Lucro Desejada (%)"}], calc: (i) => {
+                let custosDiretos = (i[0]||0) + (i[2]||0);
+                let divisor = (100 - ((i[1]||0) + (i[3]||0))) / 100;
+                let preco = divisor > 0 ? custosDiretos / divisor : 0;
+                return [["Preço da Barba", formatar(preco)], ["Lucro Líquido por Serviço", formatar(preco * ((i[3]||0)/100))]];
+            }},
+            { id: 3, cat: "Precificação de Serviços", nome: "Combo Premium (Corte + Barba)", desc: "Define o preço atrativo para o combo principal avaliando o desconto ideal.", inputs: [{L:"Preço Normal do Corte R$"}, {L:"Preço Normal da Barba R$"}, {L:"Desconto Incentivado (%)"}], calc: (i) => {
+                let somado = (i[0]||0) + (i[1]||0);
+                let combo = somado * (1 - (i[2]||0)/100);
+                return [["Valor Separado", formatar(somado)], ["Preço Sugerido do Combo", formatar(combo)]];
+            }},
+            { id: 4, cat: "Precificação de Serviços", nome: "Química e Tintura (Barba/Cabelo)", desc: "Precificação de serviços de maior duração e custo como platinado, progressiva e camuflagem de brancos.", inputs: [{L:"Custo do Produto Químico Usado R$"}, {L:"Tempo Estimado de Cadeira (Minutos)"}, {L:"Comissão do Barbeiro (%)"}, {L:"Lucro Operacional Mínimo R$"}], calc: (i) => {
+                let custoMinutoCadeira = 0.50;
+                let custoEstrutural = (i[1]||0) * custoMinutoCadeira;
+                let subtotal = (i[0]||0) + custoEstrutural + (i[3]||0);
+                let preco = subtotal / (1 - (i[2]||0)/100);
+                return [["Preço Mínimo da Química", formatar(preco)], ["Custo Operacional de Cadeira", formatar(custoEstrutural)]];
+            }},
+            { id: 5, cat: "Precificação de Serviços", nome: "Dia do Noivo / Eventos", desc: "Formação de preços corporativa ou vip para pacotes de atendimento exclusivo com reserva de espaço.", inputs: [{L:"Custo de Alimentos/Bebidas Servidos R$"}, {L:"Horas de Espaço Reservado"}, {L:"Barbeiros Alocados Exclusivos"}, {L:"Margem de Contribuição Alvo R$"}], calc: (i) => {
+                let custoEstrutura = (i[1]||0) * 80;
+                let custoBarbeiros = (i[2]||0) * 150;
+                let total = (i[0]||0) + custoEstrutura + custoBarbeiros + (i[3]||0);
+                return [["Preço do Pacote Noivo", formatar(total)]];
+            }},
+            { id: 6, cat: "Precificação de Serviços", nome: "Penteado e Finalização Express", desc: "Margem para serviços rápidos utilizando apenas pomadas modeladoras de alta performance.", inputs: [{L:"Custo Unitário da Dose da Pomada R$"}, {L:"Tempo de Execução (Min)"}, {L:"Preço Proposto para o Balcão R$"}], calc: (i) => {
+                let sobra = (i[2]||0) - (i[0]||0);
+                return [["Margem Bruta por Penteado", formatar(sobra)], ["Lucratividade Relativa", (i[2]>0 ? (sobra/i[2])*100 : 0).toFixed(2) + "%"]];
+            }},
+
+            // CATEGORIA 2: PRECIFICAÇÃO DE PRODUTOS (SHOP/RETAIL)
+            { id: 7, cat: "Precificação de Produtos", nome: "Pomadas Modeladoras", desc: "Markup específico para revenda de modeladoras (Efeito Matte, Brilho, Teia).", inputs: [{L:"Custo de Compra com Fornecedor R$"}, {L:"Impostos de Entrada/Subst. Tributária (%)"}, {L:"Comissão de Balcão do Barbeiro (%)"}, {L:"Margem Operacional Loja (%)"}], calc: (i) => {
+                let custoReal = (i[0]||0) * (1 + (i[1]||0)/100);
+                let div = (100 - ((i[2]||0) + (i[3]||0))) / 100;
+                let preco = div > 0 ? custoReal / div : 0;
+                return [["Preço de Venda da Pomada", formatar(preco)], ["Lucro Líquido Retido", formatar(preco * ((i[3]||0)/100))]];
+            }},
+            { id: 8, cat: "Precificação de Produtos", nome: "Shampoos e Óleos de Barba", desc: "Markup balanceado para linhas de tratamento diário residencial (Home Care).", inputs: [{L:"Custo de Aquisição Unitário R$"}, {L:"Comissão de Venda Interna (%)"}, {L:"Margem Alvo da Barbearia (%)"}], calc: (i) => {
+                let div = (100 - ((i[1]||0) + (i[2]||0))) / 100;
+                let preco = div > 0 ? (i[0]||0) / div : 0;
+                return [["Preço do Produto", formatar(preco)]];
+            }},
+            { id: 9, cat: "Precificação de Produtos", nome: "Kits de Presente", desc: "Precificação de caixas de presente combinadas (Natal, Dia dos Pais) agregando embalagem.", inputs: [{L:"Soma dos Produtos no Kit R$"}, {L:"Custo da Embalagem/Sacola Premium R$"}, {L:"Margem Adicional de Conveniência (%)"}], calc: (i) => {
+                let custoTotal = (i[0]||0) + (i[1]||0);
+                let final = custoTotal * (1 + (i[2]||0)/100);
+                return [["Preço Final do Kit", formatar(final)]];
+            }},
+            { id: 10, cat: "Precificação de Produtos", nome: "Minoxidil e Crescimento", desc: "Estratégia para produtos de alta saída e recorrência na recuperação capilar.", inputs: [{L:"Custo do Fornecedor R$"}, {L:"Preço Praticado pela Concorrência R$"}, {L:"Margem de Lucro Desejada Mínima (%)"}], calc: (i) => {
+                let ideal = (i[0]||0) / (1 - (i[2]||0)/100);
+                return [["Seu Preço Calculado", formatar(ideal)], ["Diferença vs Concorrência", formatar(i[1] - ideal)]];
+            }},
+            { id: 11, cat: "Precificação de Produtos", nome: "Consumo de Bar (Cervejas/Cafés)", desc: "Ajuste de margem para as bebidas vendidas ou oferecidas como cortesia indireta.", inputs: [{L:"Preço da Caixa/Fardo R$"}, {L:"Quantidade de Unidades no Fardo"}, {L:"Margem de Lucro Alvo (%)"}], calc: (i) => {
+                let custoUn = (i[1] > 0) ? (i[0]||0) / i[1] : 0;
+                let preco = custoUn / (1 - (i[2]||0)/100);
+                return [["Custo por Unidade", formatar(custoUn)], ["Preço de Venda da Unidade", formatar(preco)]];
+            }},
+            { id: 12, cat: "Precificação de Produtos", nome: "Lâminas e Descartáveis em Lote", desc: "Análise do custo unitário fracionado para controle rígido de perdas de estoque.", inputs: [{L:"Custo da Caixa de Lâminas R$"}, {L:"Lâminas Usadas por Dia Média"}], calc: (i) => {
+                let un = (i[0]||0) / (i[1]||1);
+                return [["Custo Real por Lâmina", formatar(un)]];
+            }},
+            { id: 13, cat: "Precificação de Produtos", nome: "Acessórios (Pentes, Escovas)", desc: "Formação de preço para itens de vestuário e acessórios com a marca da barbearia.", inputs: [{L:"Custo Unitário da Fábrica R$"}, {L:"Imposto de Frete Aplicado R$"}, {L:"Markup Multiplicador Desejado"}], calc: (i) => {
+                let total = ((i[0]||0) + (i[1]||0)) * (i[2]||1);
+                return [["Preço Sugerido de Vitrine", formatar(total)]];
+            }},
+            { id: 14, cat: "Precificação de Produtos", nome: "Venda Cruzada (Cross-Sell) de Balcão", desc: "Simula o impacto de dar desconto em uma pomada se o cliente cortar o cabelo hoje.", inputs: [{L:"Preço Cheio da Pomada R$"}, {L:"Custo de Compra da Pomada R$"}, {L:"Desconto Proposto (%)"}], calc: (i) => {
+                let comDesconto = (i[0]||0) * (1 - (i[2]||0)/100);
+                return [["Preço Promocional", formatar(comDesconto)], ["Margem Restante na Pomada", formatar(comDesconto - (i[1]||0))]];
+            }},
+            { id: 15, cat: "Precificação de Produtos", nome: "Queima de Estoque Vencendo", desc: "Margem limite para desovar produtos de barba próximos do vencimento sem prejuízo financeiro total.", inputs: [{L:"Custo de Aquisição R$"}, {L:"Preço Atual R$"}], calc: (i) => {
+                return [["Preço de Liquidação (Empate)", formatar(i[0]||0)], ["Desconto Máximo Aplicável", (i[1] > 0 ? ((i[1]-i[0])/i[1])*100 : 0).toFixed(1) + "%"]];
+            }},
+
+            // CATEGORIA 3: PLANOS DE ASSINATURA & CLUBE DE BENEFÍCIOS (RECORRÊNCIA)
+            { id: 16, cat: "Clubes de Assinatura", nome: "Plano de Cortes Ilimitados", desc: "Calcula o valor mensal ideal do clube de assinatura avaliando a frequência real do cliente.", inputs: [{L:"Preço do Corte Individual R$"}, {L:"Média de Visitas Mensais do Assinante"}, {L:"Custo de Insumos por Visita R$"}, {L:"Taxa da Plataforma de Cobrança R$"}], calc: (i) => {
+                let custoInsumosMensal = (i[1]||0) * (i[2]||0);
+                let mensalidadeSugerida = ((i[0]||0) * (i[1]||0)) * 0.75;
+                let margemLiquida = mensalidadeSugerida - custoInsumosMensal - (i[3]||0);
+                return [["Mensalidade do Clube Ideal", formatar(mensalidadeSugerida)], ["Margem Líquida da Barbearia", formatar(margemLiquida)]];
+            }},
+            { id: 17, cat: "Clubes de Assinatura", nome: "Plano Barboterapia Mensal", desc: "Mensalidade recorrente focada em clientes que fazem barba duas ou mais vezes por semana.", inputs: [{L:"Preço da Barba Individual R$"}, {L:"Preço Desejado do Plano R$"}, {L:"Acessos Permitidos no Mês"}], calc: (i) => {
+                let economia = ((i[0]||0) * (i[2]||0)) - (i[1]||0);
+                return [["Economia Total do Cliente/Mês", formatar(economia)], ["Desconto Efetivo Cedido", (i[0]>0 ? (economia/((i[0]||1)*(i[2]||1)))*100 : 0).toFixed(1) + "%"]];
+            }},
+            { id: 18, cat: "Clubes de Assinatura", nome: "Taxa de Cancelamento (Churn)", desc: "Mapeia a quantidade de clientes que estão saindo do seu clube de assinatura mensal.", inputs: [{L:"Assinantes Ativos Início Mês"}, {L:"Cancelamentos Efetuados no Mês"}], calc: (i) => {
+                let churn = (i[0] > 0) ? ((i[1]||0) / i[0]) * 100 : 0;
+                return [["Taxa de Churn Mensal", churn.toFixed(2) + "%"], ["Previsão de Estabilidade", churn < 5 ? "Excelente Retenção" : "Alerta de Evasão"]];
+            }},
+            { id: 19, cat: "Clubes de Assinatura", nome: "Valor do Tempo de Vida (LTV Barber)", desc: "Calcula quanto de receita um cliente de assinatura deixa na barbearia antes de cancelar.", inputs: [{L:"Valor da Mensalidade Média R$"}, {L:"Taxa de Cancelamento/Churn (%)"}], calc: (i) => {
+                let ltv = (i[1] > 0) ? (i[0]||0) / ((i[1]||0)/100) : 0;
+                return [["Faturamento Retido LTV", formatar(ltv)]];
+            }},
+            { id: 20, cat: "Clubes de Assinatura", nome: "Custo de Aquisição de Assinante", desc: "Mede os gastos com tráfego local (Instagram/Google Maps) para conseguir um assinante para o clube.", inputs: [{L:"Investimento em Anúncios Locais R$"}, {L:"Novos Assinantes Convertidos"}], calc: (i) => {
+                let cac = (i[1] > 0) ? (i[0]||0) / i[1] : 0;
+                return [["Custo CAC por Assinante", formatar(cac)]];
+            }},
+            { id: 21, cat: "Clubes de Assinatura", nome: "Relação de Lucro Recorrente (LTV/CAC)", desc: "Indica se o seu clube de benefícios é sustentável no longo prazo.", inputs: [{L:"LTV Calculado R$"}, {L:"CAC Encontrado R$"}], calc: (i) => {
+                let r = (i[1] > 0) ? (i[0]||0) / i[1] : 0;
+                return [["Proporção Comercial", r.toFixed(1) + "x"], ["Análise", r >= 3 ? "Altamente Lucrativo" : "Rever Preço ou Custos de Anúncio"]];
+            }},
+            { id: 22, cat: "Clubes de Assinatura", nome: "Faturamento Fixo Mensal (MRR)", desc: "Soma total da receita gerada exclusivamente por cartões recorrentes dos planos.", inputs: [{L:"Quantidade Total de Assinantes"}, {L:"Valor Médio da Assinatura R$"}], calc: (i) => {
+                return [["Receita Recorrente Mensal Garantida", formatar((i[0]||0)*(i[1]||0))]];
+            }},
+            { id: 23, cat: "Clubes de Assinatura", nome: "Subsidiação de Brinde/Cerveja", desc: "Verifica a viabilidade de dar 1 cerveja grátis por visita para assinantes do plano Vip.", inputs: [{L:"Valor da Mensalidade R$"}, {L:"Custo Unitário da Cerveja R$"}, {L:"Visitas Médias Mês"}], calc: (i) => {
+                let custoTotalBebida = (i[1]||0) * (i[2]||0);
+                return [["Gasto Mensal com Brinde", formatar(custoTotalBebida)], ["Receita Limpa Restante", formatar((i[0]||0) - custoTotalBebida)]];
+            }},
+            { id: 24, cat: "Clubes de Assinatura", nome: "Ponto de Equilíbrio do Clube", desc: "Quantas assinaturas ativas você precisa vender para cobrir um barbeiro fixo dedicado.", inputs: [{L:"Salário Garantido do Barbeiro R$"}, {L:"Preço da Assinatura R$"}], calc: (i) => {
+                let qtd = (i[1] > 0) ? (i[0]||0) / i[1] : 0;
+                return [["Assinantes Mínimos Necessários", Math.ceil(qtd) + " Clientes Ativos"]];
+            }},
+
+            // CATEGORIA 4: CUSTOS OPERACIONAIS & CADEIRA VAZIA (BREAK-EVEN)
+            { id: 25, cat: "Custos Operacionais", nome: "Ponto de Equilíbrio da Barbearia", desc: "A receita total mensal que a casa precisa faturar para cobrir aluguel, luz, água, recepção e sistemas.", inputs: [{L:"Despesas Fixas Totais R$"}, {L:"Margem de Contribuição Média (%)"}], calc: (i) => {
+                let breakEven = (i[1] > 0) ? (i[0]||0) / ((i[1]||0)/100) : 0;
+                return [["Faturamento de Equilíbrio", formatar(breakEven)], ["Meta de Caixa Diária (26 dias)", formatar(breakEven/26)]];
+            }},
+            { id: 26, cat: "Custos Operacionais", nome: "Custo por Minuto de Cadeira Vazia", desc: "Calcula o prejuízo invisível gerado quando um barbeiro fica sem cliente na cadeira.", inputs: [{L:"Custo Fixo Mensal da Barbearia R$"}, {L:"Número de Cadeiras Ativas"}, {L:"Horas de Funcionamento no Mês Total"}], calc: (i) => {
+                let totalMinutos = (i[2]||0) * 60;
+                let custoMinutoCadeira = (totalMinutos > 0 && i[1] > 0) ? (i[0]||0) / i[1] / totalMinutos : 0;
+                return [["Prejuízo por Minuto Parado", formatar(custoMinutoCadeira)], ["Prejuízo por Hora Parada", formatar(custoMinutoCadeira * 60)]];
+            }},
+            { id: 27, cat: "Custos Operacionais", nome: "Rateio de Custos Fixos por Serviço", desc: "Determina quanto do aluguel e da recepção deve ser embutido em cada corte realizado.", inputs: [{L:"Custo Fixo Total Mensal R$"}, {L:"Total de Serviços Realizados no Mês"}], calc: (i) => {
+                let rateio = (i[1] > 0) ? (i[0]||0) / i[1] : 0;
+                return [["Custo Fixo por Atendimento", formatar(rateio)]];
+            }},
+            { id: 28, cat: "Custos Operacionais", nome: "Eficiência de Ocupação da Equipe", desc: "Porcentagem real de tempo em que as cadeiras da barbearia estão faturando.", inputs: [{L:"Horas Totais com Clientes Atendidos"}, {L:"Horas Totais Disponíveis da Agenda Open"}], calc: (i) => {
+                let taxa = (i[1] > 0) ? ((i[0]||0) / i[1]) * 100 : 0;
+                return [["Taxa de Ocupação Real", taxa.toFixed(2) + "%"], ["Status da Operação", taxa >= 70 ? "Alta Demanda" : "Alerta de Cadeiras Ociosas"]];
+            }},
+            { id: 29, cat: "Custos Operacionais", nome: "Custo de Lavanderia", desc: "Mapeia o custo unitário por cliente para manter toalhas e capas sempre limpas.", inputs: [{L:"Gasto Mensal com Lavagem/Energia R$"}, {L:"Número de Atendimentos de Barba Mês"}], calc: (i) => {
+                let custo = (i[1] > 0) ? (i[0]||0) / i[1] : 0;
+                return [["Custo de Toalha por Cliente", formatar(custo)]];
+            }},
+            { id: 30, cat: "Custos Operacionais", nome: "Depreciação de Máquinas e Tesouras", desc: "Reserva necessária para trocar de maquinário e tesouras sem descapitalizar.", inputs: [{L:"Investimento em Maquinário Total R$"}, {L:"Vida Útil Estimada (Meses)"}], calc: (i) => {
+                let dep = (i[1] > 0) ? (i[0]||0) / i[1] : 0;
+                return [["Provisão de Caixa Mensal", formatar(dep)], ["Custo de Desgaste Diário", formatar(dep/26)]];
+            }},
+            { id: 31, cat: "Custos Operacionais", nome: "Taxa de Cartão Real", desc: "Calcula a perda média real juntando taxas de débito, crédito e adiantamentos de recebíveis.", inputs: [{L:"Faturamento Bruto em Cartões R$"}, {L:"Valor Líquido Depositado pelo Banco R$"}], calc: (i) => {
+                let taxa = (i[0] > 0) ? ((i[0] - (i[1]||0)) / i[0]) * 100 : 0;
+                return [["Taxa Efetiva de Desconto", taxa.toFixed(2) + "%"]];
+            }},
+            { id: 32, cat: "Custos Operacionais", nome: "Custo de Software de Agendamento", desc: "Mede o impacto da taxa do aplicativo de agendamento por atendimento concluído.", inputs: [{L:"Mensalidade do Software R$"}, {L:"Agendamentos Concluídos no Mês"}], calc: (i) => {
+                return [["Custo de Sistema por Clique", formatar((i[1]>0) ? (i[0]||0)/i[1] : 0)]];
+            }},
+            { id: 33, cat: "Custos Operacionais", nome: "Consumo do Lavatório", desc: "Rateio prático do impacto dos lavatórios de cabelo no caixa operacional.", inputs: [{L:"Valor da Conta de Água + Luz R$"}, {L:"Número total de lavagens de cabeça"}], calc: (i) => {
+                return [["Impacto Estimado por Lavagem", formatar((i[1]>0) ? ((i[0]||0)*0.45)/i[1] : 0)]];
+            }},
+
+            // CATEGORIA 5: MARKETING, RETENÇÃO & MÉTRICAS DE CLIENTES
+            { id: 34, cat: "Métricas de Clientes", nome: "Ticket Médio por Visita", desc: "O quanto cada cliente gasta em média na barbearia somando o corte e a pomada do balcão.", inputs: [{L:"Faturamento Bruto do Período R$"}, {L:"Número de Clientes Atendidos"}], calc: (i) => {
+                let ticket = (i[1] > 0) ? (i[0]||0) / i[1] : 0;
+                return [["Ticket Médio Geral", formatar(ticket)]];
+            }},
+            { id: 35, cat: "Métricas de Clientes", nome: "Frequência de Retorno (Fidelidade)", desc: "Mapeia de quantos em quantos dias o seu cliente médio volta para refazer o corte.", inputs: [{L:"Dias Úteis no Período Avaliado"}, {L:"Média de Visitas por Cliente no Ano"}], calc: (i) => {
+                let frequencia = (i[1] > 0) ? 365 / i[1] : 0;
+                return [["Intervalo Médio de Retorno", frequencia.toFixed(0) + " dias"]];
+            }},
+            { id: 36, cat: "Métricas de Clientes", nome: "ROI de Tráfego Local", desc: "Retorno financeiro das campanhas de tráfego voltadas para moradores do bairro.", inputs: [{L:"Faturamento Gerado com Clientes Novos R$"}, {L:"Gasto com Tráfego Pago R$"}], calc: (i) => {
+                let roi = (i[1] > 0) ? ((i[0]||0) - i[1]) / i[1] * 100 : 0;
+                return [["Retorno ROI Mídia", roi.toFixed(2) + "%"]];
+            }},
+            { id: 37, cat: "Métricas de Clientes", nome: "Taxa de Clientes Promotores (NPS)", desc: "Mede o índice de satisfação e recomendação boca a boca da barbearia.", inputs: [{L:"Clientes que Avaliaram com 9 ou 10"}, {L:"Clientes que Avaliaram de 0 a 6"}, {L:"Total de Respostas Coletadas"}], calc: (i) => {
+                let nps = (i[2] > 0) ? (((i[0]||0) - (i[1]||0)) / i[2]) * 100 : 0;
+                return [["Pontuação NPS", nps.toFixed(0)], ["Zona", nps >= 75 ? "Excelência" : "Aperfeiçoamento Urgente"]];
+            }},
+            { id: 38, cat: "Métricas de Clientes", nome: "Taxa de Absenteísmo (No-Show)", desc: "Calcula o prejuízo financeiro das marcações agendadas no app em que o cliente sumiu.", inputs: [{L:"Agendamentos com Falta (No-Show)"}, {L:"Total de Agendamentos Criados"}, {L:"Preço do Custo Médio do Serviço R$"}], calc: (i) => {
+                let taxa = (i[1] > 0) ? ((i[0]||0) / i[1]) * 100 : 0;
+                return [["Taxa de No-Show", taxa.toFixed(2) + "%"], ["Prejuízo Estimado de Caixa", formatar((i[0]||0)*(i[2]||0))]];
+            }},
+            { id: 39, cat: "Métricas de Clientes", nome: "Conversão de Venda Balcão", desc: "Qual a porcentagem de clientes que cortam o cabelo e aceitam levar um produto para casa.", inputs: [{L:"Total de Clientes que Compraram Produto"}, {L:"Total de Clientes Atendidos na Cadeira"}], calc: (i) => {
+                let conv = (i[1] > 0) ? ((i[0]||0) / i[1]) * 100 : 0;
+                return [["Taxa de Conversão Balcão", conv.toFixed(2) + "%"], ["Desempenho da Recepção", conv >= 20 ? "Ótima Abordagem" : "Treinar Equipe Comercial"]];
+            }},
+            { id: 40, cat: "Métricas de Clientes", nome: "Valor de Parceria Comercial", desc: "Mede o lucro gerado por parcerias feitas com marcas locais.", inputs: [{L:"Faturamento Derivado da Parceria R$"}, {L:"Custo de Ativação do Evento R$"}], calc: (i) => {
+                return [["Resultado Líquido", formatar((i[0]||0)-(i[1]||0))]];
+            }},
+            { id: 41, cat: "Métricas de Clientes", nome: "Custo de Desconto em Campanhas", desc: "Analisa se dar desconto em dias de menor movimento compensou o volume gerado.", inputs: [{L:"Aumento de Cortes na Campanha (Un)"}, {L:"Preço do Custo de Margem Perdida R$"}], calc: (i) => {
+                return [["Margem Cedida Total", formatar((i[0]||0)*(i[1]||0))]];
+            }},
+            { id: 42, cat: "Métricas de Clientes", nome: "Penetração do Público Kids/Fem", desc: "Calcula a relevância de nichos complementares no faturamento de uma barbearia.", inputs: [{L:"Faturamento Serviços Kids/Fem R$"}, {L:"Faturamento Bruto Total R$"}], calc: (i) => {
+                return [["Participação de Mercado (%)", (i[1]>0 ? ((i[0]||0)/i[1])*100 : 0).toFixed(2) + "%"]];
+            }},
+
+            // CATEGORIA 6: CORPORATIVO, COMISSÕES & FINANÇAS AVANÇADAS
+            { id: 43, cat: "Finanças e Parcerias", nome: "Divisão de Comissionamento (Parceiro)", desc: "Cálculo exato de repasse para o barbeiro no modelo de Contrato de Salão Parceiro.", inputs: [{L:"Faturamento Total do Barbeiro R$"}, {L:"Porcentagem de Comissão Combinada (%)"}, {L:"Custo de Insumos Retidos pela Casa R$"}], calc: (i) => {
+                let repasseBarbeiro = ((i[0]||0) * ((i[1]||0)/100)) - (i[2]||0);
+                let retidoBarbearia = (i[0]||0) - repasseBarbeiro;
+                return [["Valor Líquido do Barbeiro", formatar(repasseBarbeiro)], ["Valor Líquido da Barbearia", formatar(retidoBarbearia)]];
+            }},
+            { id: 44, cat: "Finanças e Parcerias", nome: "Comissão Escalonada por Metas", desc: "Gera comissões maiores para barbeiros que batem metas de volume.", inputs: [{L:"Faturamento de Serviços R$"}, {L:"Taxa Base (%)"}, {L:"Taxa Bônus se bater Meta (%)"}, {L:"Bateu a Meta? (1 para SIM, 0 para NÃO)"}], calc: (i) => {
+                let taxaFinal = (i[3] === 1) ? (i[1]||0) + (i[2]||0) : (i[1]||0);
+                return [["Comissão Devida", formatar((i[0]||0) * (taxaFinal/100))], ["Taxa Aplicada Efetiva", taxaFinal + "%"]];
+            }},
+            { id: 45, cat: "Finanças e Parcerias", nome: "Faturamento por Cadeira Ativa", desc: "Mapeamento individual de faturamento por bancada para ranking interno.", inputs: [{L:"Faturamento Total da Cadeira R$"}, {L:"Dias Trabalhados no Mês"}], calc: (i) => {
+                return [["Média Diária da Bancada", formatar((i[1]>0) ? (i[0]||0)/i[1] : 0)]];
+            }},
+            { id: 46, cat: "Finanças e Parcerias", nome: "Necessidade de Caixa de Giro Barber", desc: "Fôlego financeiro em conta para sustentar despesas operacionais antes dos recebíveis entrarem.", inputs: [{L:"Contas a Pagar Próximos 30 Dias R$"}, {L:"Estoque de Produtos Atual R$"}, {L:"Adiantamentos a Receber das Maquininhas R$"}], calc: (i) => {
+                let ncg = (i[0]||0) + (i[1]||0) - (i[2]||0);
+                return [["Giro Mínimo em Conta", formatar(ncg)]];
+            }},
+            { id: 47, cat: "Finanças e Parcerias", nome: "Margem de Segurança", desc: "O quanto as agendas de corte podem cair antes da barbearia entrar no prejuízo.", inputs: [{L:"Faturamento Real Atual R$"}, {L:"Faturamento Mínimo de Ponto Equilíbrio R$"}], calc: (i) => {
+                let ms = (i[0]>0) ? ((i[0]||0) - (i[1]||0)) / i[0] * 100 : 0;
+                return [["Margem de Segurança", ms.toFixed(1) + "%"]];
+            }},
+            { id: 48, cat: "Finanças e Parcerias", nome: "Margem Líquida da Barbearia", desc: "A sobra financeira limpa da barbearia após pagar comissões, aluguel, insumos e impostos.", inputs: [{L:"Receita Bruta Total R$"}, {L:"Despesas Totais Abatidas R$"}], calc: (i) => {
+                let liq = (i[0]||0) - (i[1]||0);
+                return [["Lucro Líquido Real", formatar(liq)], ["Margem Líquida (%)", (i[0]>0 ? (liq/i[0])*100 : 0).toFixed(2) + "%"]];
+            }},
+            { id: 49, cat: "Finanças e Parcerias", nome: "Giro de Estoque de Pomadas", desc: "Velocidade com que os cosméticos da vitrine são vendidos e renovados.", inputs: [{L:"Custo de Produtos Vendidos no Ano R$"}, {L:"Valor Médio Imobilizado em Estoque R$"}], calc: (i) => {
+                let giro = (i[1]>0) ? (i[0]||0) / i[1] : 0;
+                return [["Giro do Estoque", giro.toFixed(1) + " vezes ao ano"]];
+            }},
+            { id: 50, cat: "Finanças e Parcerias", nome: "EBITDA Operacional Barber", desc: "Mede o verdadeiro pulmão financeiro do negócio gerado apenas pelas cadeiras e vendas de balcão.", inputs: [{L:"Faturamento de Serviços + Loja R$"}, {L:"Custos Operacionais Brutos R$"}, {L:"Despesas de Recepção/MKT R$"}], calc: (i) => {
+                return [["EBITDA Gerencial", formatar((i[0]||0)-(i[1]||0)-(i[2]||0))]];
+            }},
+            { id: 51, cat: "Finanças e Parcerias", nome: "Preço de Custo Médio do Estoque", desc: "Ponderação de custo de insumos comprados em lotes de tamanhos e preços variados.", inputs: [{L:"Valor Gasto no Lote 1 R$"}, {L:"Quantidade Lote 1"}, {L:"Valor Gasto no Lote 2 R$"}, {L:"Quantidade Lote 2"}], calc: (i) => {
+                let totalQtd = (i[1]||0) + (i[3]||0);
+                let custoMedio = totalQtd > 0 ? ((i[0]||0) + (i[2]||0)) / totalQtd : 0;
+                return [["Preço de Custo Médio", formatar(custoMedio)]];
+            }},
+            { id: 52, cat: "Finanças e Parcerias", nome: "Simulador de Expansão (Nova Cadeira)", desc: "Calcula a viabilidade financeira e payback de montar mais uma bancada de atendimento.", inputs: [{L:"Custo de Instalação R$"}, {L:"Previsão de Faturamento da Cadeira/Mês R$"}, {L:"% de Repasse do Barbeiro"}], calc: (i) => {
+                let margemCasa = (i[1]||0) * (1 - (i[2]||0)/100);
+                let payback = margemCasa > 0 ? (i[0]||0) / margemCasa : 0;
+                return [["Retenção Mensal da Barbearia", formatar(margemCasa)], ["Tempo de Retorno (Payback)", payback.toFixed(1) + " Meses"]];
+            }},
+            { id: 53, cat: "Finanças e Parcerias", nome: "Ponto de Equilíbrio Econômico", desc: "Faturamento necessário incluindo o pró-labore fixo ideal dos donos da barbearia.", inputs: [{L:"Despesa Fixa da Casa R$"}, {L:"Pró-Labore Desejado Sócios R$"}, {L:"Margem de Contribuição Média (%)"}], calc: (i) => {
+                let total = (i[0]||0) + (i[1]||0);
+                let result = (i[2]>0) ? total / ((i[2]||1)/100) : 0;
+                return [["Faturamento Alvo Mínimo", formatar(result)]];
+            }},
+            { id: 54, cat: "Finanças e Parcerias", nome: "Custo de Gorjetas Repassadas", desc: "Validação contábil de caixinhas digitais pagas no cartão e repassadas ao profissional.", inputs: [{L:"Total de Gorjetas Recebidas no Cartão R$"}, {L:"Taxa de Desconto de Antecipação (%)"}], calc: (i) => {
+                let custoAbsorvido = (i[0]||0) * ((i[1]||0)/100);
+                return [["Custo de Taxa Absorvido pela Casa", formatar(custoAbsorvido)], ["Repasse Justo ao Barbeiro", formatar((i[0]||0)-custoAbsorvido)]];
+            }},
+            { id: 55, cat: "Finanças e Parcerias", nome: "Ponto de Pedido Automático", desc: "Indica o momento exato de comprar mais golas higiênicas ou produtos de revenda para evitar faltas.", inputs: [{L:"Consumo Diário do Item (Unidades)"}, {L:"Dias de Prazo de Entrega do Fornecedor"}, {L:"Estoque de Segurança Mínimo (Unidades)"}], calc: (i) => {
+                let ponto = ((i[0]||0) * (i[1]||0)) + (i[2]||0);
+                return [["Gatilho de Compra quando atingir", ponto.toFixed(0) + " unidades no estoque"]];
+            }},
+            { id: 56, cat: "Finanças e Parcerias", nome: "Lucro por Centímetro de Vitrine", desc: "Avalia quais marcas de pomada ou produtos merecem a primeira prateleira de destaque.", inputs: [{L:"Lucro Líquido Gerado pelo Produto R$"}, {L:"Espaço Ocupado na Vitrine (Centímetros)"}], calc: (i) => {
+                return [["Rentabilidade por Centímetro", formatar((i[1]>0) ? (i[0]||0)/i[1] : 0)]];
+            }},
+            { id: 57, cat: "Finanças e Parcerias", nome: "Simulador de Franquia / Royalties", desc: "Cálculo para redes de barbearias focado em cobrança de taxas de uso de marca.", inputs: [{L:"Faturamento Bruto da Unidade R$"}, {L:"Taxa de Royalties Fixada (%)"}], calc: (i) => {
+                return [["Faturamento de Royalties Devido", formatar((i[0]||0)*((i[1]||0)/100))]];
+            }},
+            { id: 58, cat: "Finanças e Parcerias", nome: "Retorno sobre Ativo Imobilizado (ROA)", desc: "Mede o rendimento de todo o investimento estrutural feito na Barbearia.", inputs: [{L:"Lucro Líquido Anual Consolidado R$"}, {L:"Valor de Mercado da Estrutura/Ponto R$"}], calc: (i) => {
+                return [["Taxa de Retorno ROA", (i[1]>0 ? ((i[0]||0)/i[1])*100 : 0).toFixed(2) + "%"]];
+            }},
+            { id: 59, cat: "Finanças e Parcerias", nome: "Economic Value Added (EVA Barber)", desc: "Valor financeiro real criado pela barbearia acima do custo de oportunidade do dinheiro parado.", inputs: [{L:"Lucro Operacional Líquido R$"}, {L:"Custo de Oportunidade do Capital Alocado R$"}], calc: (i) => {
+                let eva = (i[0]||0) - (i[1]||0);
+                return [["EVA Calculado", formatar(eva)], ["Status", eva > 0 ? "Gerando Riqueza" : "Destruindo Capital"]];
+            }},
+            { id: 60, cat: "Finanças e Parcerias", nome: "Planejamento de Décimo Terceiro da Equipe", desc: "Retenção mensal necessária de caixa para pagar encargos e provisões de fim de ano sem sufoco.", inputs: [{L:"Folha de Pagamento Fixa R$"}], calc: (i) => {
+                let provisao = (i[0]||0) / 12;
+                return [["Provisão Compulsória Mensal", formatar(provisao)], ["Fundo Acumulado Recomendado", formatar(i[0]||0)]];
+            }}
+        ];
+
+        function alternarMenu() {
+            const sidebar = document.getElementById("mySidebar");
+            const content = document.getElementById("myContent");
+            const btnText = document.getElementById("btnText");
+
+            sidebar.classList.toggle("collapsed");
+            content.classList.toggle("fullscreen");
+
+            if (sidebar.classList.contains("collapsed")) {
+                btnText.innerText = "Abrir Módulos Barber (60)";
+            } else {
+                btnText.innerText = "Fechar Menu";
+            }
+        }
+
+        function carregarMenu() {
+            const menu = document.getElementById("sidebarMenu");
+            menu.innerHTML = ""; 
+            let ultimaCat = "";
+            
+            ferramentas.forEach(t => {
+                if(t.cat !== ultimaCat) {
+                    ultimaCat = t.cat;
+                    const catTitle = document.createElement("div");
+                    catTitle.className = "menu-category";
+                    catTitle.innerText = ultimaCat;
+                    menu.appendChild(catTitle);
+                }
+                const btn = document.createElement("button");
+                btn.className = "menu-item";
+                btn.id = "btn-tool-" + t.id;
+                btn.innerHTML = "<span>💈</span> " + t.nome;
+                btn.onclick = () => {
+                    carregarFerramenta(t.id);
+                    if(window.innerWidth <= 1024) alternarMenu();
+                };
+                menu.appendChild(btn);
+            });
+        }
+
+        function carregarFerramenta(id) {
+            document.querySelectorAll(".menu-item").forEach(b => b.classList.remove("active"));
+            const btnAtivo = document.getElementById("btn-tool-" + id);
+            if(btnAtivo) btnAtivo.classList.add("active");
+
+            const t = ferramentas.find(f => f.id === id);
+            const container = document.getElementById("appContainer");
+            const dadosSalvos = JSON.parse(localStorage.getItem("barber_data_" + id)) || null;
+
+            let inputsHTML = t.inputs.map((inp, index) => {
+                let valorAntigo = dadosSalvos && dadosSalvos.inputs && dadosSalvos.inputs[index] !== undefined ? dadosSalvos.inputs[index] : "";
+                return `
+                    <div class="input-box">
+                        <label>${inp.L}</label>
+                        <input type="number" step="any" class="tool-input-field" placeholder="0" value="${valorAntigo}">
+                    </div>
+                `;
+            }).join('');
+
+            container.innerHTML = `
+                <div class="tool-title">${t.nome}</div>
+                <div class="tool-desc">${t.desc}</div>
+                <div class="grid-inputs">${inputsHTML}</div>
+                <div class="btn-group">
+                    <button class="btn-calc" onclick="executarCalculo(${t.id})">Processar Métrica Gerencial</button>
+                    <button class="btn-limpar" onclick="limparCampos(${t.id})">Resetar</button>
+                </div>
+                <div class="result-panel" id="resultSpace">
+                    <div style="color: var(--text-secondary); text-align:center; font-size:13px;">Preencha as variáveis operacionais acima para ver os resultados.</div>
+                </div>
+            `;
+
+            if(dadosSalvos && dadosSalvos.resultados) {
+                renderizarResultados(dadosSalvos.resultados);
+            }
+        }
+
+        function executarCalculo(id) {
+            const t = ferramentas.find(f => f.id === id);
+            const fields = document.querySelectorAll(".tool-input-field");
+            let valores = [];
+            
+            fields.forEach(f => {
+                let val = parseFloat(f.value);
+                valores.push(isNaN(val) ? 0 : val);
+            });
+
+            let resultados = t.calc(valores);
+            renderizarResultados(resultados);
+
+            const payload = { inputs: valores, resultados: resultados };
+            localStorage.setItem("barber_data_" + id, JSON.stringify(payload));
+        }
+
+        function renderizarResultados(resultados) {
+            const resSpace = document.getElementById("resultSpace");
+            resSpace.innerHTML = resultados.map(r => `
+                <div class="res-row">
+                    <span>${r[0]}</span>
+                    <span class="val">${r[1]}</span>
+                </div>
+            `).join('');
+        }
+
+        function limparCampos(id) {
+            localStorage.removeItem("barber_data_" + id);
+            carregarFerramenta(id);
+        }
+
+        function salvarNotas() {
+            localStorage.setItem("barber_notepad_v2", document.getElementById("customNotepad").value);
+        }
+
+        function carregarNotas() {
+            const txtSalvo = localStorage.getItem("barber_notepad_v2");
+            if(txtSalvo) document.getElementById("customNotepad").value = txtSalvo;
+        }
+
+        function formatar(v) {
+            return isNaN(v) || !isFinite(v) ? "R$ 0,00" : v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        window.onload = function() {
+            carregarMenu();
+            carregarFerramenta(1);
+            carregarNotas();
+        };
+    </script>
+</body>
+</html>
